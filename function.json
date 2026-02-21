@@ -1,0 +1,166 @@
+{
+  "type": "scalar.function",
+  "input_schema": {
+    "type": "object",
+    "description": "An image containing a cat whose environmental clarity will be assessed. The function evaluates everything surrounding the cat — the background, foreground objects, competing subjects, and overall atmosphere — to determine how cleanly the environment defers to the cat as the sole commanding presence.",
+    "properties": {
+      "image": {
+        "type": "image",
+        "description": "A photograph, illustration, or any visual frame containing a cat. The image will be evaluated for the degree to which its environment surrenders attention to the cat, considering three qualities: background simplicity (how quiet and uncluttered the space around the cat is), subject singularity (whether the cat reigns as the sole commanding presence without competition from other animals, people, or prominent objects), and atmospheric deference (whether lighting, color palette, and depth of field work together to make the entire scene feel organized around the cat)."
+      }
+    },
+    "required": [
+      "image"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "$starlark": "input[\"image\"]"
+            },
+            {
+              "type": "text",
+              "text": "Looking at this cat photo, if you had to describe only the background — ignoring the cat entirely — how would you describe it?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "There's barely anything to describe — it's just a simple, clean, unremarkable space. Plain, quiet, and entirely forgettable."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "It's a moderately detailed setting with a few noticeable elements — some objects or textures here and there, but nothing overwhelming."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "It's a visually busy scene packed with objects, colors, patterns, and competing details. There's a lot going on behind and around the cat."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.5 + output['scores'][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "$starlark": "input[\"image\"]"
+            },
+            {
+              "type": "text",
+              "text": "How many subjects are competing for your attention in this image? Is the cat the only thing that commands your eye, or are there other animals, people, or prominent objects sharing the spotlight?"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Let me look carefully at everything in the frame besides the cat — any other animals, people, or visually prominent objects that might pull a viewer's attention away."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "So does the cat rule the frame alone, or is it sharing the stage?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat rules the frame alone. It is the sole commanding presence — nothing else in the image rises to the level of a competing subject. Every other element is minor and peripheral."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "Mostly the cat, but there is at least one other element — perhaps another animal, a person, or a visually prominent object — that catches the eye and mildly competes for attention."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat is sharing the stage with one or more other prominent subjects. Other animals, people, or large eye-catching objects divide the viewer's attention, and the cat must compete for focus rather than commanding it."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.5 + output['scores'][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "messages": [
+        {
+          "role": "system",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are a photography critic who specializes in evaluating the relationship between a subject and its surrounding environment. You focus on how lighting, color palette, depth of field, and overall composition work together to either serve or undermine the main subject of an image."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "$starlark": "input[\"image\"]"
+            },
+            {
+              "type": "text",
+              "text": "Does this image's environment feel like it was made for the cat, or does the cat feel like it wandered into a scene that doesn't belong to it? Consider the lighting, the colors, the sense of depth, and the overall composition."
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "This scene belongs to the cat. The lighting, colors, and depth all quietly draw the eye inward toward it. The environment defers completely — it feels as though the room exists because the cat is sitting in it. Everything in the image is organized around the cat's presence."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The environment partially supports the cat but doesn't fully commit. Some elements — perhaps the lighting or the color palette — work in the cat's favor, but others feel neutral or slightly at odds with its presence. The atmosphere is mixed."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat feels like an afterthought in this scene. The lighting is flat or harsh, the surrounding colors compete with the cat's form, and the composition doesn't organize itself around the cat at all. It looks like the cat wandered into a scene that was never meant for it."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output['scores'][0] * 1.0 + output['scores'][1] * 0.5 + output['scores'][2] * 0.0"
+      }
+    }
+  ],
+  "description": "Scores how cleanly an image's environment defers to its cat subject. Evaluates background simplicity, subject singularity, and atmospheric deference to measure whether the surroundings are quiet and subordinate (scoring near 1) or cluttered and competing for attention (scoring near 0)."
+}
